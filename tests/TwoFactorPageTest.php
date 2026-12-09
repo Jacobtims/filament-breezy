@@ -66,7 +66,7 @@ it('shows a translated message when too many codes are submitted', function () {
         ->assertDontSee('The code you have entered is invalid.');
 });
 
-it('does not fail when the throttle translation is a plain string', function () {
+it('shows a plain string throttle translation as is', function () {
     $this->freezeTime();
 
     __('filament-panels::auth/pages/login.notifications.throttled');
@@ -85,8 +85,6 @@ it('does not fail when the throttle translation is a plain string', function () 
         $component->set('data.code', $code)->call('authenticate');
     }
 
-    $component->assertHasErrors('data.code');
-
     expect($component->errors()->get('data.code'))
-        ->not->toContain('The code you have entered is invalid.');
+        ->toBe(['Too many attempts.']);
 });
