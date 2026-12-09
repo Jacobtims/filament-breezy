@@ -170,7 +170,9 @@ class TwoFactorPage extends SimplePage implements HasForms
                 'minutes' => $exception->minutesUntilAvailable,
             ];
 
-            $this->addError('data.code', array_key_exists('body', __('filament-panels::auth/pages/login.notifications.throttled') ?: [])
+            $throttled = __('filament-panels::auth/pages/login.notifications.throttled');
+
+            $this->addError('data.code', is_array($throttled) && array_key_exists('body', $throttled)
                 ? __('filament-panels::auth/pages/login.notifications.throttled.body', $parameters)
                 : __('filament-panels::auth/pages/login.notifications.throttled.title', $parameters));
 
