@@ -31,3 +31,19 @@ it('submits the form to the authenticate method', function () {
     Livewire::test(TwoFactorPage::class)
         ->assertSeeHtml('wire:submit="authenticate"');
 });
+
+it('shows a translated message when too many codes are submitted', function () {
+    $this->freezeTime();
+
+    auth()->user()->enableTwoFactorAuthentication();
+
+    $component = Livewire::test(TwoFactorPage::class);
+
+    foreach (range(1, 6) as $attempt) {
+        $component->set('data.code', '000000')->call('authenticate');
+    }
+
+    expect($component->errors()->get('data.code'))->toBe([
+        __('filament-panels::auth/pages/login.notifications.throttled.body', ['seconds' => 60]),
+    ]);
+});
