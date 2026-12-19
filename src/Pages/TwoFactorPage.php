@@ -147,6 +147,19 @@ class TwoFactorPage extends SimplePage
         // If it makes it to the bottom, we're going to set the session var and send them to the dashboard.
         filament('filament-breezy')->auth()->user()->setTwoFactorSession();
 
-        return redirect()->to($this->next ?? Filament::getHomeUrl());
+        return redirect()->to($this->getRedirectUrl());
+    }
+
+    protected function getRedirectUrl(): ?string
+    {
+        $next = $this->next ?? null;
+
+        // `next` is user-controlled, so only paths within the application are allowed.
+        // Browsers treat `//` and `/\` as the start of an external URL.
+        if ($next !== null && preg_match('#^/(?![/\\\\])[^\x00-\x1F\x7F]*$#D', $next) === 1) {
+            return $next;
+        }
+
+        return Filament::getHomeUrl();
     }
 }
