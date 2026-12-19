@@ -511,13 +511,13 @@ BreezyCore::make()
         relyingPartyIcon: '/logo.png', // optional — icon URL shown by the authenticator
         scopeToPanel: true,            // optional — scope passkeys to the current panel only (default: true)
         autoPrompt: false,             // optional — automatically prompt for passkey on the login page (default: false)
-        residentKey: null,             // optional — controls passkey discoverability (default: no_preference)
+        residentKey: null,             // optional — controls passkey discoverability (default: required)
         authenticatorAttachment: null, // optional — restrict to platform or cross-platform authenticators (default: no preference)
         userVerification: null,        // optional — require user verification (PIN/biometric) during registration and login (default: preferred)
     )
 ```
 
-> **Note on `residentKey`:** For full compatibility with password managers such as Bitwarden or 1Password, set `residentKey` to `RESIDENT_KEY_REQUIREMENT_REQUIRED`. Without this, passkeys may be registered as non-discoverable, meaning password managers cannot find them during authentication. Platform authenticators like Apple Keychain are more lenient and work regardless.
+> **Note on `residentKey`:** Breezy authenticates passkeys without a username (`allowCredentials: []`), so credentials must be discoverable. `residentKey` therefore defaults to `RESIDENT_KEY_REQUIREMENT_REQUIRED`; this is also what password managers such as Bitwarden or 1Password and Android Credential Manager need to find the passkey during authentication. Only override it if you know your authenticators do not support resident keys.
 >
 > Available values:
 > - `AuthenticatorSelectionCriteria::RESIDENT_KEY_REQUIREMENT_REQUIRED` — discoverable, recommended for password manager compatibility
