@@ -64,10 +64,8 @@ class BreezyCore implements FilamentPlugin
         }
 
         // Registered through the panel so that it takes precedence over Filament's `/{tenant}` routes.
-        $panel->routes(function (Panel $panel): void {
-            if ($panel->hasTenancy()) {
-                Route::get('/two-factor-authentication', $this->getTwoFactorRouteAction())->name('auth.two-factor.tenantless');
-            }
+        $panel->routes(function (): void {
+            Route::get('/two-factor-authentication', $this->getTwoFactorRouteAction())->name('auth.two-factor');
         });
     }
 
