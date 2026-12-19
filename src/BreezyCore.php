@@ -11,6 +11,7 @@ use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cache\Repository;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Jeffgreco13\FilamentBreezy\Concerns\Plugin;
 use Jeffgreco13\FilamentBreezy\Livewire\BrowserSessions;
 use Jeffgreco13\FilamentBreezy\Livewire\Passkeys;
@@ -61,6 +62,13 @@ class BreezyCore implements FilamentPlugin
         if ($this->twoFactorAuthentication && $this->twoFactorAuthenticationMiddleware) {
             $panel->authMiddleware([$this->twoFactorAuthenticationMiddleware]);
         }
+
+        // Registered through the panel so that it takes precedence over Filament's `/{tenant}` routes.
+        $panel->routes(function (Panel $panel): void {
+            if ($panel->hasTenancy()) {
+                Route::get('/two-factor-authentication', $this->getTwoFactorRouteAction())->name('auth.two-factor.tenantless');
+            }
+        });
     }
 
     protected function preparePages(): array
