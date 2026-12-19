@@ -50,7 +50,6 @@ class FilamentBreezyServiceProvider extends PackageServiceProvider
          */
         $package
             ->name('filament-breezy')
-            ->hasRoute('web')
             ->hasViews()
             ->hasTranslations()
             ->hasMigrations([

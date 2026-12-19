@@ -16,7 +16,10 @@ use Filament\Widgets\WidgetsServiceProvider;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Jeffgreco13\FilamentBreezy\FilamentBreezyServiceProvider;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestForcedTenantPanelProvider;
+use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestMultiDomainPanelProvider;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestPanelProvider;
+use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestPrefixedTenantPanelProvider;
+use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestTenantDomainPanelProvider;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestTenantPanelProvider;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestUser;
 use Livewire\LivewireServiceProvider;
@@ -56,6 +59,9 @@ class TestCase extends Orchestra
             TestPanelProvider::class,
             TestTenantPanelProvider::class,
             TestForcedTenantPanelProvider::class,
+            TestMultiDomainPanelProvider::class,
+            TestPrefixedTenantPanelProvider::class,
+            TestTenantDomainPanelProvider::class,
         ];
     }
 

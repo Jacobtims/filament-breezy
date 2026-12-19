@@ -16,6 +16,7 @@ beforeEach(function () {
     Schema::create('tenants', function (Blueprint $table) {
         $table->id();
         $table->string('name');
+        $table->string('slug')->nullable();
         $table->timestamps();
     });
 
@@ -41,7 +42,7 @@ it('challenges routes without a tenant', function (string $path) {
     confirmTwoFactorWithoutSession($this->user);
 
     $this->get($path)->assertRedirect(
-        route('filament.tenant-panel.auth.two-factor.tenantless', ['next' => $path])
+        route('filament.tenant-panel.auth.two-factor', ['next' => $path])
     );
 })->with([
     'tenant registration' => '/tenant-panel/new',
@@ -54,7 +55,7 @@ it('challenges routes with a tenant', function () {
     confirmTwoFactorWithoutSession($this->user);
 
     $this->get("/tenant-panel/{$tenant->id}")->assertRedirect(
-        route('filament.tenant-panel.auth.two-factor', ['tenant' => $tenant->id, 'next' => "/tenant-panel/{$tenant->id}"])
+        route('filament.tenant-panel.auth.two-factor', ['next' => "/tenant-panel/{$tenant->id}"])
     );
 });
 
@@ -88,4 +89,55 @@ it('enforces enrollment on routes without a tenant', function (string $path) {
 
 it('lets a user without tenants register one before enforcing enrollment', function () {
     $this->get('/forced-tenant-panel/new')->assertOk();
+});
+
+it('redirects guests from the challenge to the login page', function (string $panelId) {
+    auth()->logout();
+
+    $this->get("/{$panelId}/two-factor-authentication")->assertRedirect("/{$panelId}/login");
+})->with([
+    'without tenancy' => 'admin',
+    'with tenancy' => 'tenant-panel',
+    'with a tenant route prefix' => 'prefixed-tenant-panel',
+]);
+
+it('supports a tenant route prefix and slug', function () {
+    Filament::setCurrentPanel(Filament::getPanel('prefixed-tenant-panel'));
+    TestTenant::create(['name' => 'Tenant', 'slug' => 'acme']);
+
+    $path = '/prefixed-tenant-panel/team/acme';
+
+    $this->get($path)->assertRedirect("{$path}/my-profile");
+    $this->get('/prefixed-tenant-panel/new')->assertRedirect("{$path}/my-profile");
+
+    confirmTwoFactorWithoutSession($this->user);
+
+    $this->get($path)->assertRedirect('/prefixed-tenant-panel/two-factor-authentication?next='.urlencode($path));
+});
+
+it('keeps the tenant domain when challenging', function () {
+    Filament::setCurrentPanel(Filament::getPanel('tenant-domain-panel'));
+    TestTenant::create(['name' => 'Tenant', 'slug' => 'acme']);
+    confirmTwoFactorWithoutSession($this->user);
+
+    $url = 'http://acme.example.test/tenant-domain-panel';
+
+    $this->get("{$url}/my-profile")
+        ->assertRedirect("{$url}/two-factor-authentication?next=".urlencode('/tenant-domain-panel/my-profile'));
+    $this->get("{$url}/two-factor-authentication")->assertOk();
+});
+
+it('keeps the domain of panels with multiple domains', function () {
+    Filament::setCurrentPanel(Filament::getPanel('multi-domain-panel'));
+    $tenant = TestTenant::create(['name' => 'Tenant']);
+
+    $url = 'http://one.example.test/multi-domain-panel';
+
+    $this->get("{$url}/{$tenant->id}")->assertRedirect("{$url}/{$tenant->id}/my-profile");
+    $this->get("{$url}/{$tenant->id}/my-profile")->assertOk();
+
+    confirmTwoFactorWithoutSession($this->user);
+
+    $this->get("{$url}/{$tenant->id}")
+        ->assertRedirect("{$url}/two-factor-authentication?next=".urlencode("/multi-domain-panel/{$tenant->id}"));
 });
