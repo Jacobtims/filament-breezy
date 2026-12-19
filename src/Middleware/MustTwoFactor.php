@@ -3,7 +3,9 @@
 namespace Jeffgreco13\FilamentBreezy\Middleware;
 
 use Closure;
+use Filament\Panel;
 use Illuminate\Http\Request;
+use Jeffgreco13\FilamentBreezy\BreezyCore;
 use Symfony\Component\HttpFoundation\Response;
 
 class MustTwoFactor
@@ -11,7 +13,7 @@ class MustTwoFactor
     /**
      * Handle an incoming request.
      *
-     * @param  Closure(Request): (Response)  $next
+     * @param  Closure(Request):Response  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -21,29 +23,45 @@ class MustTwoFactor
         ) {
             /** @var BreezyCore $breezy */
             $breezy = filament('filament-breezy');
+            $panel = filament()->getCurrentPanel();
+            $user = filament()->auth()->user();
 
-            $myProfileRouteName = 'filament.'.filament()->getCurrentPanel()->getId().'.pages.'.$breezy->slug();
+            $hasTenancy = filament()->hasTenancy();
+            $tenant = $hasTenancy ? $request->route()->parameter('tenant') : null;
 
-            $myProfileRouteParameters = [];
-
-            if (filament()->hasTenancy()) {
-                if (! $tenantId = request()->route()->parameter('tenant')) {
-                    return $next($request);
-                }
-                $myProfileRouteParameters = ['tenant' => $tenantId];
-                $twoFactorRoute = route('filament.'.filament()->getCurrentPanel()->getId().'.auth.two-factor', ['tenant' => $tenantId, 'next' => request()->getRequestUri()]);
-            } else {
-                $twoFactorRoute = route('filament.'.filament()->getCurrentPanel()->getId().'.auth.two-factor', ['next' => request()->getRequestUri()]);
-            }
+            $myProfileRouteName = 'filament.'.$panel->getId().'.pages.'.$breezy->slug();
 
             if ($breezy->shouldForceTwoFactor() && ! $request->routeIs($myProfileRouteName)) {
-                return redirect()->route($myProfileRouteName, $myProfileRouteParameters);
-            } elseif (filament()->auth()->user()->hasConfirmedTwoFactor() && ! filament()->auth()->user()->hasValidTwoFactorSession()) {
-                return redirect($twoFactorRoute);
+                $profileTenant = $hasTenancy ? ($tenant ?? filament()->getUserDefaultTenant($user)) : null;
+
+                // The profile page lives under a tenant, so a user without one must be able to register a tenant first.
+                if ($hasTenancy && ! $profileTenant) {
+                    return $next($request);
+                }
+
+                return redirect()->route($myProfileRouteName, $hasTenancy ? ['tenant' => $profileTenant] : []);
+            }
+
+            if ($user->hasConfirmedTwoFactor() && ! $user->hasValidTwoFactorSession()) {
+                return redirect($this->getTwoFactorUrl($request, $panel, $tenant));
             }
         }
 
         // Fall through
         return $next($request);
+    }
+
+    protected function getTwoFactorUrl(Request $request, Panel $panel, mixed $tenant): string
+    {
+        $next = $request->getRequestUri();
+
+        if ($panel->hasTenancy() && ! $tenant) {
+            return route($panel->generateRouteName('auth.two-factor.tenantless'), ['next' => $next]);
+        }
+
+        return route('filament.'.$panel->getId().'.auth.two-factor', [
+            ...($tenant ? ['tenant' => $tenant] : []),
+            'next' => $next,
+        ]);
     }
 }

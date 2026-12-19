@@ -17,6 +17,7 @@ use Filament\Panel;
 use Filament\Support\Concerns\EvaluatesClosures;
 use Illuminate\Cache\Repository;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rules\Password;
 use Jeffgreco13\FilamentBreezy\Livewire\BrowserSessions;
 use Jeffgreco13\FilamentBreezy\Livewire\PersonalInfo;
@@ -92,6 +93,13 @@ class BreezyCore implements Plugin
 
             Livewire::component('two-factor-page', TwoFactorPage::class);
         }
+
+        // Registered through the panel so that it takes precedence over Filament's `/{tenant}` routes.
+        $panel->routes(function (Panel $panel): void {
+            if ($panel->hasTenancy()) {
+                Route::get('/two-factor-authentication', $this->getTwoFactorRouteAction())->name('auth.two-factor.tenantless');
+            }
+        });
     }
 
     protected function preparePages(): array
