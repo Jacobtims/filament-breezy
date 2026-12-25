@@ -418,6 +418,14 @@ BreezyCore::make()
     )
 ```
 
+If you set `authMiddleware: false` and register the middleware yourself, make it persistent. Otherwise, it only runs on page loads and not on Livewire update requests:
+
+```php
+$panel->authMiddleware([MustTwoFactor::class], isPersistent: true)
+```
+
+A custom `authMiddleware` class also runs on Livewire update requests.
+
 3. Adjust the 2FA page
 
 The Breezy 2FA page can be swapped for a custom implementation (see above), same as the Filament auth pages. This allows, for example, to define a custom auth layout like so:

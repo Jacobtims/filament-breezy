@@ -58,9 +58,10 @@ class BreezyCore implements FilamentPlugin
     {
         $panel->pages($this->preparePages());
 
-        // If TwoFactor is enabled, register the middleware.
+        // If TwoFactor is enabled, register the middleware. It must be persistent,
+        // otherwise it only runs on page loads and not on Livewire update requests.
         if ($this->twoFactorAuthentication && $this->twoFactorAuthenticationMiddleware) {
-            $panel->authMiddleware([$this->twoFactorAuthenticationMiddleware]);
+            $panel->authMiddleware([$this->twoFactorAuthenticationMiddleware], isPersistent: true);
         }
 
         // Registered through the panel so that it takes precedence over Filament's `/{tenant}` routes.
