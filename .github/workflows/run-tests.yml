@@ -47,6 +47,11 @@ jobs:
           echo "::add-matcher::${{ runner.tool_cache }}/php.json"
           echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
 
+      # The fixed openspout release requires PHP 8.3, so Composer blocks every version that runs on PHP 8.2.
+      - name: Allow openspout on PHP 8.2
+        if: matrix.php == 8.2
+        run: composer config audit.ignore PKSA-fzw3-cjhk-3239
+
       - name: Install dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
