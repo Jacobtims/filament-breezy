@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Schema;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Url;
 use Livewire\Features\SupportRedirects\Redirector;
@@ -120,7 +121,8 @@ class TwoFactorPage extends SimplePage implements HasForms
         $this->usingRecoveryCode = ! $this->usingRecoveryCode;
     }
 
-    public function hasValidCode(): bool
+    // Not public, as Livewire would expose it to the browser without a rate limit.
+    protected function hasValidCode(): bool
     {
         if ($this->usingRecoveryCode) {
             return $this->code && filament('filament-breezy')->verifyRecoveryCode(code: $this->code);
@@ -162,6 +164,7 @@ class TwoFactorPage extends SimplePage implements HasForms
 
         try {
             $this->rateLimit(5);
+            $this->rateLimitUser();
         } catch (TooManyRequestsException $exception) {
             $this->addError('data.code', __('filament::login.messages.throttled', [
                 'seconds' => $exception->secondsUntilAvailable,
@@ -183,9 +186,32 @@ class TwoFactorPage extends SimplePage implements HasForms
             Filament::auth()->user()->destroyRecoveryCode($this->code);
         }
 
+        RateLimiter::clear($this->getUserRateLimitKey());
+
         Filament::auth()->user()->setTwoFactorSession();
 
         return redirect()->to($this->getRedirectUrl());
+    }
+
+    /**
+     * Limits attempts per user, as the limit per IP address can be avoided by using several addresses.
+     *
+     * @throws TooManyRequestsException
+     */
+    protected function rateLimitUser(int $maxAttempts = 10, int $decaySeconds = 900): void
+    {
+        $key = $this->getUserRateLimitKey();
+
+        if (RateLimiter::hit($key, $decaySeconds) > $maxAttempts) {
+            throw new TooManyRequestsException(static::class, 'authenticate', request()->ip(), RateLimiter::availableIn($key));
+        }
+    }
+
+    protected function getUserRateLimitKey(): string
+    {
+        $user = Filament::auth()->user();
+
+        return 'filament-breezy.two-factor:'.sha1($user->getMorphClass().'|'.$user->getAuthIdentifier());
     }
 
     protected function getRedirectUrl(): ?string
