@@ -12,6 +12,7 @@ use Filament\Http\Controllers\Auth\LogoutController;
 use Filament\Pages\Concerns\InteractsWithFormActions;
 use Filament\Pages\SimplePage;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Url;
 
@@ -81,7 +82,8 @@ class TwoFactorPage extends SimplePage
         $this->usingRecoveryCode = ! $this->usingRecoveryCode;
     }
 
-    public function hasValidCode()
+    // Not public, as Livewire would expose it to the browser without a rate limit.
+    protected function hasValidCode()
     {
         if ($this->usingRecoveryCode) {
             return $this->code && collect(filament('filament-breezy')->auth()->user()->two_factor_recovery_codes)->first(function ($code) {
@@ -124,6 +126,7 @@ class TwoFactorPage extends SimplePage
         $code = data_get($this->form->getState(), 'code', null);
         try {
             $this->rateLimit(5);
+            $this->rateLimitUser();
         } catch (TooManyRequestsException $exception) {
             $this->addError('code', __('filament::login.messages.throttled', [
                 'seconds' => $exception->secondsUntilAvailable,
@@ -144,10 +147,33 @@ class TwoFactorPage extends SimplePage
             filament('filament-breezy')->auth()->user()->destroyRecoveryCode($this->code);
         }
 
+        RateLimiter::clear($this->getUserRateLimitKey());
+
         // If it makes it to the bottom, we're going to set the session var and send them to the dashboard.
         filament('filament-breezy')->auth()->user()->setTwoFactorSession();
 
         return redirect()->to($this->getRedirectUrl());
+    }
+
+    /**
+     * Limits attempts per user, as the limit per IP address can be avoided by using several addresses.
+     *
+     * @throws TooManyRequestsException
+     */
+    protected function rateLimitUser(int $maxAttempts = 10, int $decaySeconds = 900): void
+    {
+        $key = $this->getUserRateLimitKey();
+
+        if (RateLimiter::hit($key, $decaySeconds) > $maxAttempts) {
+            throw new TooManyRequestsException(static::class, 'authenticate', request()->ip(), RateLimiter::availableIn($key));
+        }
+    }
+
+    protected function getUserRateLimitKey(): string
+    {
+        $user = Filament::auth()->user();
+
+        return 'filament-breezy.two-factor:'.sha1($user->getMorphClass().'|'.$user->getAuthIdentifier());
     }
 
     protected function getRedirectUrl(): ?string
