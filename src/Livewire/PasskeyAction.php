@@ -15,8 +15,6 @@ class PasskeyAction extends Component
 {
     public bool $autoPrompt = false;
 
-    public string $passkeyAuthenticationOptions;
-
     public function mount(): void
     {
         $this->autoPrompt = filament('filament-breezy')->autoPromptPasskeys();
@@ -29,13 +27,20 @@ class PasskeyAction extends Component
 
         $options = $plugin->generatePasskeyAuthenticationOptions();
 
-        $this->passkeyAuthenticationOptions = $options;
+        // Kept on the server, so that the browser cannot choose or reuse a challenge.
+        session()->put('passkey-authentication-options', $options);
 
         $this->dispatch('authenticate-with-passkey', $options);
     }
 
     public function login(array $startAuthenticationResponse): RedirectResponse|Redirector
     {
+        $options = session()->pull('passkey-authentication-options');
+
+        if (! $options) {
+            return $this->invalidPasskeyResponse();
+        }
+
         $startAuthenticationResponse = json_encode($startAuthenticationResponse);
 
         /** @var BreezyCore $plugin */
@@ -43,11 +48,11 @@ class PasskeyAction extends Component
 
         $passkey = $plugin->findPasskeyToAuthenticate(
             $startAuthenticationResponse,
-            $this->passkeyAuthenticationOptions,
+            $options,
         );
 
         if (! $passkey || ! $passkey->authenticatable) {
-            return back()->with('authenticatePasskey::message', __('filament-breezy::default.passkeys.invalid'));
+            return $this->invalidPasskeyResponse();
         }
 
         // Authenticate using Filament's panel auth guard
@@ -57,6 +62,11 @@ class PasskeyAction extends Component
         event(new PasskeyUsedToAuthenticate($passkey));
 
         return redirect()->intended(Filament::getUrl());
+    }
+
+    protected function invalidPasskeyResponse(): RedirectResponse|Redirector
+    {
+        return back()->with('authenticatePasskey::message', __('filament-breezy::default.passkeys.invalid'));
     }
 
     public function render(): View
