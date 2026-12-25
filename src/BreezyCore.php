@@ -338,21 +338,30 @@ class BreezyCore implements Plugin
         if (is_null($user)) {
             $user = Filament::auth()->user();
         }
+
+        if (blank($user->two_factor_secret)) {
+            return false;
+        }
+
         $secret = decrypt($user->two_factor_secret);
 
-        $timestamp = $this->engine->verifyKeyNewer(
-            $secret,
-            $code,
-            optional($this->cache)->get($key = 'filament.2fa_codes.'.md5($code))
-        );
+        // The engine only returns the matched time slot when it is given an old timestamp.
+        $timeSlot = $this->engine->verifyKeyNewer($secret, $code, 0);
 
-        if ($timestamp !== false) {
-            optional($this->cache)->put($key, $timestamp, ($this->engine->getWindow() ?: 1) * 60);
+        if ($timeSlot === false) {
+            return false;
+        }
 
+        if (! $this->cache) {
             return true;
         }
 
-        return false;
+        // `add()` is atomic, so a code is accepted once, even for simultaneous requests.
+        return $this->cache->add(
+            'filament.2fa_codes.'.hash('sha256', $secret).'.'.$timeSlot,
+            true,
+            ($this->engine->getWindow() * 2 + 1) * $this->engine->getKeyRegeneration(),
+        );
     }
 
     public function shouldForceTwoFactor(): bool
