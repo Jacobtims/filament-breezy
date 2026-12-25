@@ -85,10 +85,11 @@ class BreezyCore implements Plugin
     {
         $panel
             ->pages($this->preparePages());
-        // If TwoFactor is enabled, register the middleware.
+        // If TwoFactor is enabled, register the middleware. It must be persistent,
+        // otherwise it only runs on page loads and not on Livewire update requests.
         if ($this->twoFactorAuthentication) {
             if ($this->twoFactorAuthenticationMiddleware) {
-                $panel->authMiddleware([$this->twoFactorAuthenticationMiddleware]);
+                $panel->authMiddleware([$this->twoFactorAuthenticationMiddleware], isPersistent: true);
             }
 
             Livewire::component('two-factor-page', TwoFactorPage::class);
