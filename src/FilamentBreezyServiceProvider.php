@@ -3,11 +3,28 @@
 namespace Jeffgreco13\FilamentBreezy;
 
 use Jeffgreco13\FilamentBreezy\Commands\Install;
+use Jeffgreco13\FilamentBreezy\Livewire\BrowserSessions;
+use Jeffgreco13\FilamentBreezy\Livewire\PersonalInfo;
+use Jeffgreco13\FilamentBreezy\Livewire\SanctumTokens;
+use Jeffgreco13\FilamentBreezy\Livewire\TwoFactorAuthentication;
+use Jeffgreco13\FilamentBreezy\Livewire\UpdatePassword;
+use Jeffgreco13\FilamentBreezy\Pages\TwoFactorPage;
+use Livewire\Livewire;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
 class FilamentBreezyServiceProvider extends PackageServiceProvider
 {
+    public function bootingPackage(): void
+    {
+        Livewire::component('personal_info', PersonalInfo::class);
+        Livewire::component('update_password', UpdatePassword::class);
+        Livewire::component('sanctum_tokens', SanctumTokens::class);
+        Livewire::component('two_factor_authentication', TwoFactorAuthentication::class);
+        Livewire::component('browser_sessions', BrowserSessions::class);
+        Livewire::component('two-factor-page', TwoFactorPage::class);
+    }
+
     public function configurePackage(Package $package): void
     {
         /*
