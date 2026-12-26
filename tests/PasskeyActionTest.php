@@ -24,3 +24,9 @@ it('uses the issued passkey challenge only once', function () {
     expect(session()->has('passkey-authentication-options'))->toBeFalse();
     $this->assertGuest();
 });
+
+it('asks for user verification by default when signing in', function () {
+    $options = json_decode(filament('filament-breezy')->generatePasskeyAuthenticationOptions(), true);
+
+    expect($options['userVerification'])->toBe('preferred');
+});

@@ -9,6 +9,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 
 class UpdatePassword extends MyProfileComponent
 {
@@ -16,6 +17,7 @@ class UpdatePassword extends MyProfileComponent
 
     public ?array $data = [];
 
+    #[Locked]
     public $user;
 
     public static $sort = 20;
@@ -23,6 +25,8 @@ class UpdatePassword extends MyProfileComponent
     public function mount(): void
     {
         $this->user = Filament::getCurrentOrDefaultPanel()->auth()->user();
+
+        $this->form->fill();
     }
 
     public function form(Schema $schema): Schema
@@ -57,7 +61,7 @@ class UpdatePassword extends MyProfileComponent
             'remember_token' => Str::random(60),
         ])->save();
         session()->forget('password_hash_'.Auth::getDefaultDriver());
-        $this->reset(['data']);
+        $this->form->fill();
 
         Notification::make()
             ->success()

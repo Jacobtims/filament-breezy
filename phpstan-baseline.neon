@@ -129,7 +129,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Jeffgreco13\\FilamentBreezy\\Livewire\\UpdatePassword\:\:\$form\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 3
 			path: src/Livewire/UpdatePassword.php
 
 		-
