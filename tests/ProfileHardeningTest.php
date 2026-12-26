@@ -7,6 +7,8 @@ use Jeffgreco13\FilamentBreezy\Livewire\PersonalInfo;
 use Jeffgreco13\FilamentBreezy\Livewire\TwoFactorAuthentication;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestTenant;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestTenantUser;
+use Livewire\Exceptions\MethodNotFoundException;
+use Livewire\Features\SupportComputed\CannotCallComputedDirectlyException;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -67,4 +69,26 @@ it('only shows recovery codes after confirming the password', function () {
 
 it('does not return the qr code once two factor is confirmed', function () {
     Livewire::test(TwoFactorAuthentication::class)->call('getTwoFactorQrCode')->assertForbidden();
+});
+
+it('does not let the browser call the methods that return two factor secrets', function (string $method) {
+    Livewire::test(TwoFactorAuthentication::class)->call($method);
+})->with(['twoFactorSecret', 'recoveryCodes'])->throws(CannotCallComputedDirectlyException::class);
+
+it('does not expose legacy getters for two factor secrets', function (string $method) {
+    Livewire::test(TwoFactorAuthentication::class)->call($method);
+})->with(['getTwoFactorSecretProperty', 'getRecoveryCodesProperty'])->throws(MethodNotFoundException::class);
+
+it('shows the setup key and recovery codes while setting up two factor', function () {
+    $this->user->enableTwoFactorAuthentication();
+
+    Livewire::test(TwoFactorAuthentication::class)
+        ->assertSee($this->user->breezySession->two_factor_secret)
+        ->assertSee($this->user->breezySession->two_factor_recovery_codes);
+});
+
+it('supports the snake case secret property in published views', function () {
+    $component = Livewire::test(TwoFactorAuthentication::class)->instance();
+
+    expect($component->two_factor_secret)->toBe($this->user->breezySession->two_factor_secret);
 });

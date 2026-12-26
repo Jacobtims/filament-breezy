@@ -59,7 +59,7 @@
                     {!! $this->getTwoFactorQrCode() !!}
                     <p class="pt-2 text-sm">
                         {{ __('filament-breezy::default.profile.2fa.setup_key') }}
-                        {{ $this->two_factor_secret }}
+                        {{ $this->twoFactorSecret }}
                     </p>
                 </div>
                 <div class="px-4 space-y-3">
