@@ -3,10 +3,13 @@
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Jeffgreco13\FilamentBreezy\Livewire\PasskeyAction;
 use Jeffgreco13\FilamentBreezy\Livewire\Passkeys;
 use Jeffgreco13\FilamentBreezy\Models\Passkey;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\SoftwareAuthenticator;
+use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestOtherUser;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestUser;
 use Livewire\Livewire;
 
@@ -16,11 +19,21 @@ beforeEach(function () {
     (include __DIR__.'/../database/migrations/create_breezy_sessions_table.php.stub')->up();
     (include __DIR__.'/../database/migrations/create_passkeys_table.php.stub')->up();
 
+    Schema::create('other_users', function (Blueprint $table) {
+        $table->id();
+        $table->string('name');
+        $table->string('email');
+        $table->string('password');
+        $table->rememberToken();
+        $table->timestamps();
+    });
+
     filament('filament-breezy')->enablePasskeys(relyingPartyName: 'Test', relyingPartyId: 'localhost');
 
     $attributes = ['name' => 'Test', 'email' => 'test@example.com', 'password' => bcrypt('password')];
 
     $this->user = TestUser::forceCreate($attributes);
+    $this->otherUser = TestOtherUser::forceCreate($attributes);
     $this->authenticator = new SoftwareAuthenticator;
 });
 
@@ -98,4 +111,13 @@ it('adds a passkey with the current password and signs in with it', function () 
     signInWithPasskey($this->authenticator);
 
     expect(Filament::auth()->user()?->is($this->user))->toBeTrue();
+});
+
+it('does not sign in with a passkey of a user the panel guard does not know', function () {
+    expect($this->otherUser->getKey())->toBe($this->user->getKey());
+
+    registerPasskey($this->otherUser, $this->authenticator);
+    signInWithPasskey($this->authenticator);
+
+    expect(Filament::auth()->user())->toBeNull();
 });

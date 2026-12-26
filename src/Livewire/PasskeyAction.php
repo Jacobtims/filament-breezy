@@ -3,11 +3,15 @@
 namespace Jeffgreco13\FilamentBreezy\Livewire;
 
 use Filament\Facades\Filament;
+use Illuminate\Auth\SessionGuard;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Session;
 use Illuminate\View\View;
 use Jeffgreco13\FilamentBreezy\BreezyCore;
 use Jeffgreco13\FilamentBreezy\Events\PasskeyUsedToAuthenticate;
+use Jeffgreco13\FilamentBreezy\Models\Passkey;
 use Livewire\Component;
 use Livewire\Features\SupportRedirects\Redirector;
 
@@ -51,7 +55,7 @@ class PasskeyAction extends Component
             $options,
         );
 
-        if (! $passkey || ! $passkey->authenticatable) {
+        if (! $passkey || ! $this->belongsToPanelGuard($passkey)) {
             return $this->invalidPasskeyResponse();
         }
 
@@ -62,6 +66,24 @@ class PasskeyAction extends Component
         event(new PasskeyUsedToAuthenticate($passkey));
 
         return redirect()->intended(Filament::getUrl());
+    }
+
+    // The session only stores the user ID, which can belong to a different user in another user model.
+    protected function belongsToPanelGuard(Passkey $passkey): bool
+    {
+        /** @var (Authenticatable&Model)|null $user */
+        $user = $passkey->authenticatable;
+
+        if (! $user) {
+            return false;
+        }
+
+        /** @var SessionGuard $guard */
+        $guard = Filament::auth();
+
+        $guardUser = $guard->getProvider()->retrieveById($user->getAuthIdentifier());
+
+        return $guardUser instanceof Model && $guardUser->is($user);
     }
 
     protected function invalidPasskeyResponse(): RedirectResponse|Redirector
