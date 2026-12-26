@@ -7,6 +7,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Livewire\Attributes\Locked;
 
 class PersonalInfo extends MyProfileComponent
 {
@@ -14,12 +15,16 @@ class PersonalInfo extends MyProfileComponent
 
     public ?array $data = [];
 
+    #[Locked]
     public $user;
 
+    #[Locked]
     public $userClass;
 
+    #[Locked]
     public bool $hasAvatars;
 
+    #[Locked]
     public array $only = ['name', 'email'];
 
     public static $sort = 10;
