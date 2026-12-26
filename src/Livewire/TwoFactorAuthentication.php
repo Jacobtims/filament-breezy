@@ -8,6 +8,7 @@ use Filament\Forms;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Jeffgreco13\FilamentBreezy\Actions\PasswordButtonAction;
+use Livewire\Attributes\Locked;
 
 class TwoFactorAuthentication extends MyProfileComponent
 {
@@ -18,6 +19,7 @@ class TwoFactorAuthentication extends MyProfileComponent
 
     public $code;
 
+    #[Locked]
     public bool $showRecoveryCodes = false;
 
     public static $sort = 30;
@@ -106,12 +108,17 @@ class TwoFactorAuthentication extends MyProfileComponent
 
     public function getTwoFactorQrCode()
     {
+        // The browser can call this method, so the secret must stay hidden once 2FA is set up.
+        abort_if($this->user->hasConfirmedTwoFactor(), 403);
+
         return filament('filament-breezy')->getTwoFactorQrCodeSvg($this->user->getTwoFactorQrCodeUrl());
     }
 
     public function toggleRecoveryCodes()
     {
-        $this->showRecoveryCodes = ! $this->showRecoveryCodes;
+        $isPasswordConfirmed = (time() - session('auth.password_confirmed_at', 0)) < config('auth.password_timeout');
+
+        $this->showRecoveryCodes = ! $this->showRecoveryCodes && $isPasswordConfirmed;
     }
 
     public function showRequiresTwoFactorAlert()

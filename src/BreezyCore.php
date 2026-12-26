@@ -26,7 +26,6 @@ use Jeffgreco13\FilamentBreezy\Livewire\TwoFactorAuthentication;
 use Jeffgreco13\FilamentBreezy\Livewire\UpdatePassword;
 use Jeffgreco13\FilamentBreezy\Middleware\MustTwoFactor;
 use Jeffgreco13\FilamentBreezy\Pages\TwoFactorPage;
-use Livewire\Livewire;
 use PragmaRX\Google2FA\Google2FA;
 
 class BreezyCore implements Plugin
@@ -91,8 +90,6 @@ class BreezyCore implements Plugin
             if ($this->twoFactorAuthenticationMiddleware) {
                 $panel->authMiddleware([$this->twoFactorAuthenticationMiddleware], isPersistent: true);
             }
-
-            Livewire::component('two-factor-page', TwoFactorPage::class);
         }
 
         // Registered through the panel so that it takes precedence over Filament's `/{tenant}` routes.
@@ -117,26 +114,21 @@ class BreezyCore implements Plugin
     {
         if ($this->myProfile) {
             if ($this->sanctumTokens) {
-                Livewire::component('sanctum_tokens', SanctumTokens::class);
                 $this->myProfileComponents([
                     'sanctum_tokens' => SanctumTokens::class,
                 ]);
             }
             if ($this->twoFactorAuthentication) {
-                Livewire::component('two_factor_authentication', TwoFactorAuthentication::class);
                 $this->myProfileComponents([
                     'two_factor_authentication' => TwoFactorAuthentication::class,
                 ]);
             }
             if ($this->browserSessions) {
-                Livewire::component('browser_sessions', BrowserSessions::class);
                 $this->myProfileComponents([
                     'browser_sessions' => BrowserSessions::class,
                 ]);
             }
 
-            Livewire::component('personal_info', PersonalInfo::class);
-            Livewire::component('update_password', UpdatePassword::class);
             $this->myProfileComponents([
                 'personal_info' => PersonalInfo::class,
                 'update_password' => UpdatePassword::class,

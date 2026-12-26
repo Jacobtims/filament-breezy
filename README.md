@@ -239,13 +239,17 @@ php artisan make:livewire MyCustomComponent
 use Jeffgreco13\FilamentBreezy\Livewire\MyProfileComponent;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
+use Livewire\Attributes\Locked;
 
 class MyCustomComponent extends MyProfileComponent
 {
     protected string $view = "livewire.my-custom-component";
+    #[Locked]
     public array $only = ['my_custom_field'];
     public array $data;
+    #[Locked]
     public $user;
+    #[Locked]
     public $userClass;
 
     // this example shows an additional field we want to capture and save on the user
