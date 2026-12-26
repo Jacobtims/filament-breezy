@@ -529,6 +529,8 @@ BreezyCore::make()
     )
 ```
 
+> **NOTE:** Users must confirm their password to add a passkey, like when they enable or disable 2FA.
+
 > **Note on `residentKey`:** For full compatibility with password managers such as Bitwarden or 1Password, set `residentKey` to `RESIDENT_KEY_REQUIREMENT_REQUIRED`. Without this, passkeys may be registered as non-discoverable, meaning password managers cannot find them during authentication. Platform authenticators like Apple Keychain are more lenient and work regardless.
 >
 > Available values:
