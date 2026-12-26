@@ -549,9 +549,9 @@ BreezyCore::make()
 >
 > Available values:
 > - `AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_REQUIRED` — verification mandatory
-> - `AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_PREFERRED` — verification requested if supported (default)
+> - `AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_PREFERRED` — verification requested if supported
 > - `AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_DISCOURAGED` — verification not requested
-> - `null` / not set — no preference, authenticator decides (default)
+> - `null` / not set — same as preferred (default)
 
 #### Additional Configuration
 If you want to customize the component or modify its behavior, you can override the passkeys component in the myProfileComponents method:
