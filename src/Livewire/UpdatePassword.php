@@ -9,6 +9,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 
 class UpdatePassword extends MyProfileComponent
 {
@@ -16,6 +17,7 @@ class UpdatePassword extends MyProfileComponent
 
     public ?array $data = [];
 
+    #[Locked]
     public $user;
 
     public static $sort = 20;

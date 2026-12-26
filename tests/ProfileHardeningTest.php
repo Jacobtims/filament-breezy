@@ -3,8 +3,10 @@
 use Filament\Facades\Filament;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Jeffgreco13\FilamentBreezy\Livewire\Passkeys;
 use Jeffgreco13\FilamentBreezy\Livewire\PersonalInfo;
 use Jeffgreco13\FilamentBreezy\Livewire\TwoFactorAuthentication;
+use Jeffgreco13\FilamentBreezy\Livewire\UpdatePassword;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestTenant;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestTenantUser;
 use Livewire\Exceptions\MethodNotFoundException;
@@ -18,6 +20,7 @@ beforeEach(function () {
     $this->loadLaravelMigrations();
 
     (include __DIR__.'/../database/migrations/create_breezy_sessions_table.php.stub')->up();
+    (include __DIR__.'/../database/migrations/create_passkeys_table.php.stub')->up();
 
     Schema::create('tenants', function (Blueprint $table) {
         $table->id();
@@ -53,6 +56,9 @@ it('does not let the browser change internal properties', function (string $comp
     [PersonalInfo::class, 'userClass', 'Other'],
     [PersonalInfo::class, 'only', ['name', 'password']],
     [TwoFactorAuthentication::class, 'showRecoveryCodes', true],
+    [TwoFactorAuthentication::class, 'user', 2],
+    [UpdatePassword::class, 'user', 2],
+    [Passkeys::class, 'user', 2],
 ])->throws(CannotUpdateLockedPropertyException::class);
 
 it('only shows recovery codes after confirming the password', function () {

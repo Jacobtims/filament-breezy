@@ -13,6 +13,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Illuminate\Database\Eloquent\Builder;
 use Jeffgreco13\FilamentBreezy\Models\Passkey;
+use Livewire\Attributes\Locked;
 use Throwable;
 
 class Passkeys extends MyProfileComponent implements HasTable
@@ -23,6 +24,7 @@ class Passkeys extends MyProfileComponent implements HasTable
 
     protected string $modalWidth = 'md';
 
+    #[Locked]
     public $user;
 
     public ?string $name;

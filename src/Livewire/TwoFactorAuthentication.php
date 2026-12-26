@@ -20,6 +20,7 @@ class TwoFactorAuthentication extends MyProfileComponent
     /**
      * @var Authenticatable&TwoFactorAuthenticatable
      */
+    #[Locked]
     public $user;
 
     #[Locked]
