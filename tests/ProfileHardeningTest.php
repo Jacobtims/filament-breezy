@@ -98,3 +98,13 @@ it('supports the snake case secret property in published views', function () {
 
     expect($component->two_factor_secret)->toBe($this->user->breezySession->two_factor_secret);
 });
+
+it('does not treat a missing or different session marker as a valid two factor session', function () {
+    expect($this->user->hasValidTwoFactorSession())->toBeFalse();
+
+    session(['breezy_session_id' => md5('other')]);
+    expect($this->user->hasValidTwoFactorSession())->toBeFalse();
+
+    $this->user->setTwoFactorSession();
+    expect($this->user->hasValidTwoFactorSession())->toBeTrue();
+});
