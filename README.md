@@ -476,6 +476,8 @@ Sanctum’s **Browser Sessions** feature, which is disabled by default, allows u
 To enable this feature, you must use the `enableBrowserSessions` method. 
 This requires your session driver to be `database`.
 
+> **NOTE:** Laravel's `sessions` table does not store the guard or user model of a session, only the user ID. If your application has several user models that can share IDs, users can see and end sessions of a user with the same ID in another model. Do not enable this feature in that case.
+
 #### Enabling Browser Sessions
 
 To enable the Browser Sessions feature, use the `enableBrowserSessions` method in `BreezyCore`:
@@ -552,6 +554,8 @@ BreezyCore::make()
 > - `AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_PREFERRED` — verification requested if supported
 > - `AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_DISCOURAGED` — verification not requested
 > - `null` / not set — same as preferred (default)
+
+> **Note on `relyingPartyId`:** By default, this is the host of the current request. Set it explicitly in production, and configure Laravel's [trusted hosts and proxies](https://laravel.com/docs/requests#configuring-trusted-hosts) so that a request cannot supply its own host.
 
 #### Additional Configuration
 If you want to customize the component or modify its behavior, you can override the passkeys component in the myProfileComponents method:
