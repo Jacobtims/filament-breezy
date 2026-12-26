@@ -8,6 +8,7 @@ use Filament\Forms;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Jeffgreco13\FilamentBreezy\Actions\PasswordButtonAction;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 
 class TwoFactorAuthentication extends MyProfileComponent
@@ -101,7 +102,9 @@ class TwoFactorAuthentication extends MyProfileComponent
 
     }
 
-    public function getRecoveryCodesProperty(): Collection
+    // `#[Computed]` prevents the browser from calling this method without confirming the password.
+    #[Computed]
+    public function recoveryCodes(): Collection
     {
         return collect($this->user->two_factor_recovery_codes ?? []);
     }

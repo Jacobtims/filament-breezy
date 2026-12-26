@@ -7,6 +7,8 @@ use Jeffgreco13\FilamentBreezy\Livewire\PersonalInfo;
 use Jeffgreco13\FilamentBreezy\Livewire\TwoFactorAuthentication;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestTenant;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestTenantUser;
+use Livewire\Exceptions\MethodNotFoundException;
+use Livewire\Features\SupportComputed\CannotCallComputedDirectlyException;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -67,4 +69,21 @@ it('only shows recovery codes after confirming the password', function () {
 
 it('does not return the qr code once two factor is confirmed', function () {
     Livewire::test(TwoFactorAuthentication::class)->call('getTwoFactorQrCode')->assertForbidden();
+});
+
+it('does not let the browser call the method that returns the recovery codes', function () {
+    Livewire::test(TwoFactorAuthentication::class)->call('recoveryCodes');
+})->throws(CannotCallComputedDirectlyException::class);
+
+it('does not expose a legacy getter for the recovery codes', function () {
+    Livewire::test(TwoFactorAuthentication::class)->call('getRecoveryCodesProperty');
+})->throws(MethodNotFoundException::class);
+
+it('renders the recovery codes after confirming the password', function () {
+    session(['auth.password_confirmed_at' => time()]);
+
+    Livewire::test(TwoFactorAuthentication::class)
+        ->assertDontSee($this->user->two_factor_recovery_codes)
+        ->call('toggleRecoveryCodes')
+        ->assertSee($this->user->two_factor_recovery_codes);
 });
