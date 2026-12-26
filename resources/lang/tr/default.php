@@ -19,6 +19,12 @@ return [
         'recovery_code_link' => 'Bir kurtarma kodu kullanın',
         'back_to_login_link' => 'Girişe geri dön',
     ],
+    'passkeys' => [
+        'authenticate_using_passkey' => [
+            'label' => 'Geçiş anahtarı ile giriş yap',
+        ],
+        'invalid' => 'Verilen geçiş anahtarı ile giriş yapılamadı.',
+    ],
     'profile' => [
         'account' => 'Hesap',
         'profile' => 'Profil',
@@ -90,9 +96,43 @@ return [
             ],
             'update' => [
                 'notify' => 'Belirteç başarıyla güncellendi!',
+                'submit' => [
+                    'label' => 'Güncelle',
+                ],
             ],
             'copied' => [
                 'label' => 'Belirtecimi kopyaladım',
+            ],
+        ],
+        'browser_sessions' => [
+            'heading' => 'Tarayıcı Oturumları',
+            'subheading' => 'Aktif oturumlarınızı yönetin.',
+            'label' => 'Tarayıcı Oturumları',
+            'content' => 'Gerekirse tüm cihazlarınızdaki diğer tüm tarayıcı oturumlarını kapatabilirsiniz. Son oturumlarınızdan bazıları aşağıda listelenmiştir; ancak bu liste eksiksiz olmayabilir. Hesabınızın ele geçirildiğini düşünüyorsanız parolanızı da güncellemelisiniz.',
+            'device' => 'Bu cihaz',
+            'last_active' => 'Son etkinlik',
+            'logout_other_sessions' => 'Diğer Tarayıcı Oturumlarını Kapat',
+            'logout_heading' => 'Diğer Tarayıcı Oturumlarını Kapat',
+            'logout_description' => 'Tüm cihazlarınızdaki diğer tarayıcı oturumlarını kapatmak istediğinizi onaylamak için lütfen parolanızı girin.',
+            'logout_action' => 'Diğer Tarayıcı Oturumlarını Kapat',
+            'incorrect_password' => 'Girdiğiniz parola yanlış. Lütfen tekrar deneyin.',
+            'logout_success' => 'Diğer tüm tarayıcı oturumları başarıyla kapatıldı.',
+        ],
+        'passkeys' => [
+            'heading' => 'Geçiş Anahtarları',
+            'description' => 'Hesabınıza tüm cihazlardan parolasız ve güvenli erişim için geçiş anahtarlarını yönetin.',
+            'create' => [
+                'submit' => [
+                    'label' => 'Oluştur',
+                    'submit_label' => 'Oluştur ve doğrula',
+                ],
+                'error_message' => 'Geçiş anahtarı oluşturulurken bir sorun oluştu.',
+                'success_message' => 'Geçiş anahtarı başarıyla oluşturuldu.',
+            ],
+            'update' => [
+                'submit' => [
+                    'label' => 'Güncelle',
+                ],
             ],
         ],
     ],
@@ -116,6 +156,8 @@ return [
         '2fa_recovery_code' => 'Kurtarma Kodu',
         'created' => 'Oluşturuldu',
         'expires' => 'Sona eriyor',
+        'passkey_name' => 'Geçiş anahtarı adı',
+        'last_used_at' => 'Son kullanım',
     ],
     'permissions' => [
         'create' => 'Oluştur',
@@ -125,4 +167,39 @@ return [
     ],
     'or' => 'Veya',
     'cancel' => 'Vazgeç',
+    'login' => [
+        'username_or_email' => 'Kullanıcı adı veya e-posta',
+        'forgot_password_link' => 'Parolanızı mı unuttunuz?',
+        'create_an_account' => 'Hesap Oluştur',
+    ],
+    'registration' => [
+        'title' => 'Kayıt Ol',
+        'heading' => 'Yeni Hesap Oluştur',
+        'submit' => [
+            'label' => 'Kayıt Ol',
+        ],
+        'notification_unique' => 'Bu e-posta adresiyle bir hesap zaten mevcut. Lütfen giriş yapın.',
+    ],
+    'reset_password' => [
+        'title' => 'Parolanızı mı unuttunuz?',
+        'heading' => 'Parolanızı Sıfırlayın',
+        'submit' => [
+            'label' => 'Gönder',
+        ],
+        'notification_error' => 'Hata: Lütfen daha sonra tekrar deneyin.',
+        'notification_error_link_text' => 'Tekrar Dene',
+        'notification_success' => 'Sonraki adımlar için e-postanızı kontrol edin!',
+    ],
+    'verification' => [
+        'title' => 'E-postanızı Doğrulayın',
+        'heading' => 'E-posta Doğrulaması Gerekli',
+        'submit' => [
+            'label' => 'Çıkış Yap',
+        ],
+        'notification_success' => 'Sonraki adımlar için e-postanızı kontrol edin!',
+        'notification_resend' => 'Yeni bir doğrulama e-postası gönderildi.',
+        'before_proceeding' => 'Devam etmeden önce lütfen e-postanızdaki doğrulama bağlantısını kontrol edin.',
+        'not_receive' => 'E-postayı almadıysanız,',
+        'request_another' => 'Yenisini istemek için buraya tıklayın',
+    ],
 ];
