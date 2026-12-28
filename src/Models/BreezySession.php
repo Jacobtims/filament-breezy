@@ -67,7 +67,7 @@ class BreezySession extends Model
     public function isValid(): Attribute
     {
         return Attribute::make(
-            get: fn () => session()->has('breezy_session_id') && session('breezy_session_id') == md5($this->id)
+            get: fn () => hash_equals(md5($this->id), (string) session('breezy_session_id'))
         );
     }
 

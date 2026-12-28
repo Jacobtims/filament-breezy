@@ -146,7 +146,7 @@ trait HasPasskeys
             challenge: Str::random(),
             rpId: $this->passkeyRelyingPartyId(),
             allowCredentials: [],
-            userVerification: $this->userVerification(),
+            userVerification: $this->userVerification() ?? PublicKeyCredentialRequestOptions::USER_VERIFICATION_REQUIREMENT_PREFERRED,
         );
 
         return $this->passkeySerializer()->serialize($options, 'json');
