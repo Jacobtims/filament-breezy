@@ -133,7 +133,7 @@ trait HasPasskeys
             authenticatorSelection: new AuthenticatorSelectionCriteria(
                 authenticatorAttachment: $this->authenticatorAttachment(),
                 userVerification: $this->userVerification() ?? AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_PREFERRED,
-                residentKey: $this->residentKey(),
+                residentKey: $this->residentKey() ?? AuthenticatorSelectionCriteria::RESIDENT_KEY_REQUIREMENT_REQUIRED,
             ),
         );
 
