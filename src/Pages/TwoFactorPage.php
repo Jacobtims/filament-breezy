@@ -67,13 +67,14 @@ class TwoFactorPage extends SimplePage implements HasForms
     {
         return [
             TextInput::make('code')
-                ->label($this->usingRecoveryCode ? __('filament-breezy::default.fields.2fa_recovery_code') : __('filament-breezy::default.fields.2fa_code'))
-                ->placeholder($this->usingRecoveryCode ? __('filament-breezy::default.two_factor.recovery_code_placeholder') : __('filament-breezy::default.two_factor.code_placeholder'))
-                ->hint(new HtmlString(Blade::render('
-                    <x-filament::link href="#" wire:click="toggleRecoveryCode()">'.($this->usingRecoveryCode ? __('filament-breezy::default.cancel') : __('filament-breezy::default.two_factor.recovery_code_link')).'
+                // Closures, as the schema can be built before the recovery code is toggled in the same request.
+                ->label(fn (): string => $this->usingRecoveryCode ? __('filament-breezy::default.fields.2fa_recovery_code') : __('filament-breezy::default.fields.2fa_code'))
+                ->placeholder(fn (): string => $this->usingRecoveryCode ? __('filament-breezy::default.two_factor.recovery_code_placeholder') : __('filament-breezy::default.two_factor.code_placeholder'))
+                ->hint(fn (): HtmlString => new HtmlString(Blade::render('
+                    <x-filament::link tag="button" wire:click="toggleRecoveryCode()">'.($this->usingRecoveryCode ? __('filament-breezy::default.cancel') : __('filament-breezy::default.two_factor.recovery_code_link')).'
                     </x-filament::link>')))
                 ->required()
-                ->extraInputAttributes(['class' => 'text-center', 'autocomplete' => $this->usingRecoveryCode ? 'off' : 'one-time-code'])
+                ->extraInputAttributes(fn (): array => ['class' => 'text-center', 'autocomplete' => $this->usingRecoveryCode ? 'off' : 'one-time-code'])
                 ->autofocus()
                 ->suffixAction(
                     Action::make('cancel')
@@ -116,8 +117,9 @@ class TwoFactorPage extends SimplePage implements HasForms
 
     public function toggleRecoveryCode()
     {
-        $this->resetErrorBag('code');
+        $this->resetErrorBag('data.code');
         $this->code = null;
+        $this->data['code'] = null;
         $this->usingRecoveryCode = ! $this->usingRecoveryCode;
     }
 

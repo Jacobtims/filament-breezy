@@ -66,6 +66,15 @@ function signInWithPasskey(SoftwareAuthenticator $authenticator): void
     auth()->forgetGuards();
 }
 
+it('only listens for passkey events on its own component', function () {
+    $this->actingAs($this->user);
+
+    // Global listeners stay active after navigating away in SPA mode.
+    expect(json_encode(Livewire::test(Passkeys::class)->effects['scripts']))
+        ->toContain('$wire.on(')
+        ->not->toContain('Livewire.on(');
+});
+
 it('does not continue to the passkey name without the correct password', function (array $data) {
     $this->actingAs($this->user);
 

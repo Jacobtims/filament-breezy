@@ -1,6 +1,7 @@
 <?php
 
 use Filament\Facades\Filament;
+use Filament\Support\Facades\FilamentView;
 use Jeffgreco13\FilamentBreezy\Pages\TwoFactorPage;
 use Jeffgreco13\FilamentBreezy\Tests\Fixtures\TestUser;
 use Livewire\Livewire;
@@ -31,6 +32,38 @@ it('labels the submit button with the authenticate action label', function () {
 it('submits the form to the authenticate method', function () {
     Livewire::test(TwoFactorPage::class)
         ->assertSeeHtml('wire:submit="authenticate"');
+});
+
+it('does not navigate when switching to a recovery code in SPA mode', function (bool $hasPrefetching) {
+    FilamentView::spa(hasPrefetching: $hasPrefetching);
+
+    Livewire::test(TwoFactorPage::class)
+        ->assertSeeHtml('wire:click="toggleRecoveryCode()"')
+        ->assertDontSeeHtml('wire:navigate')
+        ->assertDontSeeHtml('href="#"');
+})->with([
+    'without prefetching' => false,
+    'with prefetching' => true,
+]);
+
+it('clears the code and its error when switching to a recovery code', function () {
+    auth()->user()->enableTwoFactorAuthentication();
+
+    Livewire::test(TwoFactorPage::class)
+        ->set('data.code', invalidTwoFactorCode())
+        ->call('authenticate')
+        ->assertHasErrors('data.code')
+        ->call('toggleRecoveryCode')
+        ->assertHasNoErrors()
+        ->assertSet('usingRecoveryCode', true)
+        ->assertSet('data.code', null);
+});
+
+it('shows the recovery code field when a code was already typed', function () {
+    Livewire::test(TwoFactorPage::class)
+        ->update(calls: [['method' => 'toggleRecoveryCode', 'params' => [], 'path' => '']], updates: ['data.code' => '123456'])
+        ->assertSee(__('filament-breezy::default.fields.2fa_recovery_code'))
+        ->assertSee(__('filament-breezy::default.two_factor.recovery_code_placeholder'));
 });
 
 function redirectAfterTwoFactor(array $queryParams): ?string
