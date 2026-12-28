@@ -168,19 +168,10 @@ class TwoFactorPage extends SimplePage implements HasForms
             $this->rateLimit(5);
             $this->rateLimitUser();
         } catch (TooManyRequestsException $exception) {
-            $parameters = [
+            $this->addError('data.code', __('filament-panels::auth/pages/login.notifications.throttled.body', [
                 'seconds' => $exception->secondsUntilAvailable,
                 'minutes' => $exception->minutesUntilAvailable,
-            ];
-
-            $key = 'filament-panels::auth/pages/login.notifications.throttled';
-            $throttled = __($key);
-
-            $this->addError('data.code', match (true) {
-                ! is_array($throttled) => __($key, $parameters),
-                array_key_exists('body', $throttled) => __("{$key}.body", $parameters),
-                default => __("{$key}.title", $parameters),
-            });
+            ]));
 
             return null;
         }
