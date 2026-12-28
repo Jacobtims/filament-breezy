@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Scope;
 class PanelScope implements Scope
 {
     /**
-     * @param  Builder<Model>  $builder
+     * @param  Builder<covariant Model>  $builder
      *
      * @throws NoDefaultPanelSetException
      */

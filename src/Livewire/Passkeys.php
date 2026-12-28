@@ -12,7 +12,9 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Illuminate\Database\Eloquent\Builder;
+use Jeffgreco13\FilamentBreezy\Actions\PasswordButtonAction;
 use Jeffgreco13\FilamentBreezy\Models\Passkey;
+use Livewire\Attributes\Locked;
 use Throwable;
 
 class Passkeys extends MyProfileComponent implements HasTable
@@ -23,6 +25,7 @@ class Passkeys extends MyProfileComponent implements HasTable
 
     protected string $modalWidth = 'md';
 
+    #[Locked]
     public $user;
 
     public ?string $name;
@@ -78,18 +81,37 @@ class Passkeys extends MyProfileComponent implements HasTable
     protected function getTableHeaderActions(): array
     {
         return [
-            Action::make('createPasskey')
+            PasswordButtonAction::make('createPasskey')
                 ->label(__('filament-breezy::default.profile.passkeys.create.submit.label'))
-                ->modalWidth($this->modalWidth)
-                ->modalSubmitActionLabel(__('filament-breezy::default.profile.passkeys.create.submit.submit_label'))
-                ->schema($this->getPasskeyFormSchema())
-                ->action(function ($data) {
-                    $this->name = $data['name'];
-                    $this->dispatch('passkeyPropertiesValidated', [
-                        'passkeyOptions' => json_decode($this->generatePasskeyOptions()),
-                    ]);
-                }),
+                ->action(fn () => $this->replaceMountedAction('namePasskey')),
         ];
+    }
+
+    public function namePasskeyAction(): Action
+    {
+        return Action::make('namePasskey')
+            ->label(__('filament-breezy::default.profile.passkeys.create.submit.label'))
+            ->modalWidth($this->modalWidth)
+            ->modalSubmitActionLabel(__('filament-breezy::default.profile.passkeys.create.submit.submit_label'))
+            ->schema($this->getPasskeyFormSchema())
+            ->action(function ($data) {
+                // The browser can mount this action directly, without going through `createPasskey`.
+                if (! $this->isPasswordConfirmed()) {
+                    $this->replaceMountedAction('createPasskey', context: ['table' => true]);
+
+                    return;
+                }
+
+                $this->name = $data['name'];
+                $this->dispatch('passkeyPropertiesValidated', [
+                    'passkeyOptions' => json_decode($this->generatePasskeyOptions()),
+                ]);
+            });
+    }
+
+    protected function isPasswordConfirmed(): bool
+    {
+        return (time() - session('auth.password_confirmed_at', 0)) < config('auth.password_timeout');
     }
 
     protected function getTableActions(): array

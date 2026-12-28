@@ -10,6 +10,8 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
 use Jeffgreco13\FilamentBreezy\Actions\PasswordButtonAction;
 use Jeffgreco13\FilamentBreezy\Traits\TwoFactorAuthenticatable;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 
 class TwoFactorAuthentication extends MyProfileComponent
 {
@@ -18,8 +20,10 @@ class TwoFactorAuthentication extends MyProfileComponent
     /**
      * @var Authenticatable&TwoFactorAuthenticatable
      */
+    #[Locked]
     public $user;
 
+    #[Locked]
     public bool $showRecoveryCodes = false;
 
     public static $sort = 30;
@@ -101,24 +105,32 @@ class TwoFactorAuthentication extends MyProfileComponent
 
     }
 
-    public function getTwoFactorSecretProperty(): string
+    // `#[Computed]` prevents the browser from calling this method without confirming the password.
+    #[Computed]
+    public function twoFactorSecret(): string
     {
         return $this->user->breezySession?->two_factor_secret ?? '';
     }
 
-    public function getRecoveryCodesProperty(): Collection
+    #[Computed]
+    public function recoveryCodes(): Collection
     {
         return collect($this->user->breezySession?->two_factor_recovery_codes ?? []);
     }
 
     public function getTwoFactorQrCode(): string
     {
+        // The browser can call this method, so the secret must stay hidden once 2FA is set up.
+        abort_if($this->user->hasConfirmedTwoFactor(), 403);
+
         return filament('filament-breezy')->getTwoFactorQrCodeSvg($this->user->getTwoFactorQrCodeUrl());
     }
 
     public function toggleRecoveryCodes(): void
     {
-        $this->showRecoveryCodes = ! $this->showRecoveryCodes;
+        $isPasswordConfirmed = (time() - session('auth.password_confirmed_at', 0)) < config('auth.password_timeout');
+
+        $this->showRecoveryCodes = ! $this->showRecoveryCodes && $isPasswordConfirmed;
     }
 
     public function showRequiresTwoFactorAlert(): bool

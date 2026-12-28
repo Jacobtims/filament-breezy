@@ -16,6 +16,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Illuminate\Database\Eloquent\Builder;
 use Laravel\Sanctum\Sanctum;
+use Livewire\Attributes\Locked;
 
 class SanctumTokens extends MyProfileComponent implements HasTable
 {
@@ -27,6 +28,7 @@ class SanctumTokens extends MyProfileComponent implements HasTable
 
     protected int $abilityColumns = 2;
 
+    #[Locked]
     public $user;
 
     public ?string $plainTextToken;

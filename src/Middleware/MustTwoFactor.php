@@ -22,25 +22,28 @@ class MustTwoFactor
         ) {
             /** @var BreezyCore $breezy */
             $breezy = filament('filament-breezy');
+            $panel = filament()->getCurrentOrDefaultPanel();
+            $user = filament()->auth()->user();
 
-            $myProfileRouteName = 'filament.'.filament()->getCurrentOrDefaultPanel()->getId().'.pages.'.$breezy->slug();
-
-            $myProfileRouteParameters = [];
-
-            if (filament()->hasTenancy()) {
-                if (! $tenantId = request()->route()->parameter('tenant')) {
-                    return $next($request);
-                }
-                $myProfileRouteParameters = ['tenant' => $tenantId];
-                $twoFactorRoute = route('filament.'.filament()->getCurrentOrDefaultPanel()->getId().'.auth.two-factor', ['tenant' => $tenantId, 'next' => request()->getRequestUri()]);
-            } else {
-                $twoFactorRoute = route('filament.'.filament()->getCurrentOrDefaultPanel()->getId().'.auth.two-factor', ['next' => request()->getRequestUri()]);
-            }
+            $myProfileRouteName = $panel->generateRouteName('pages.'.$breezy->slug());
 
             if ($breezy->shouldForceTwoFactor() && ! $request->routeIs($myProfileRouteName)) {
-                return redirect()->route($myProfileRouteName, $myProfileRouteParameters);
-            } elseif (filament()->auth()->user()->hasConfirmedTwoFactor() && ! filament()->auth()->user()->hasValidTwoFactorSession()) {
-                return redirect($twoFactorRoute);
+                if (! $panel->hasTenancy()) {
+                    return redirect()->route($myProfileRouteName);
+                }
+
+                $tenant = $request->route()->parameter('tenant') ?? filament()->getUserDefaultTenant($user);
+
+                // The profile page lives under a tenant, so a user without one must be able to register a tenant first.
+                if (! $tenant) {
+                    return $next($request);
+                }
+
+                return redirect()->route($myProfileRouteName, ['tenant' => $tenant]);
+            }
+
+            if ($user->hasConfirmedTwoFactor() && ! $user->hasValidTwoFactorSession()) {
+                return redirect()->route($panel->generateRouteName('auth.two-factor'), ['next' => $request->getRequestUri()]);
             }
         }
 
