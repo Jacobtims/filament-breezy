@@ -7,7 +7,7 @@ Below are instructions for upgrading between major versions of Breezy.
 ## From v2.x to v3.0
 
 ### Breaking changes
-- PHP 8.2 or higher is now required
+- PHP 8.3 or higher is now required
 - Filament V4 is now required
 
 ### Upgrade steps
