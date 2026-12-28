@@ -24,6 +24,9 @@ jobs:
         exclude:
           - php: 8.2
             laravel: 13.*
+          # Testing Livewire 4 requires Pest 4, which requires PHP 8.3.
+          - php: 8.2
+            filament: 5.*
         include:
           - laravel: 12.*
             testbench: 10.*
