@@ -567,6 +567,10 @@ BreezyCore::make()
     ])
 ```
 
+### SPA mode
+
+Breezy supports Filament's [SPA mode](https://filamentphp.com/docs/4.x/panel-configuration#spa-mode). No additional configuration is needed.
+
 ## FAQ
 > How do 2FA sessions work across multiple panels?
 
